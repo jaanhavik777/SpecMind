@@ -1,7 +1,11 @@
+import os
 import requests
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL = "tinyllama"
+# Configurable so this works both when running locally (Ollama on localhost)
+# and inside Docker Compose, where Ollama runs in its own container and must
+# be reached by service name (e.g. http://ollama:11434/api/generate).
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/generate")
+MODEL = os.environ.get("OLLAMA_MODEL", "tinyllama")
 
 def build_prompt(query: str, chunks: list[dict]) -> str:
     context = ""

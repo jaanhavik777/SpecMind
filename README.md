@@ -163,7 +163,11 @@ allowing developers to verify every answer.
 
 ## Installation
 
-### Clone the repository
+SpecMind can run **locally** (bare metal) or **centrally** via Docker Compose. Pick one.
+
+### Option A: Local Mode (bare metal)
+
+#### Clone the repository
 
 ```bash
 git clone https://github.com/yourusername/specmind.git
@@ -173,7 +177,7 @@ cd specmind
 
 ---
 
-### Install dependencies
+#### Install dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -181,7 +185,7 @@ pip install -r requirements.txt
 
 ---
 
-### Install Ollama
+#### Install Ollama
 
 Download Ollama:
 
@@ -198,6 +202,29 @@ Start the server:
 ```bash
 ollama serve
 ```
+
+---
+
+### Option B: Centralized Mode (Docker Compose)
+
+Recommended for teams — runs the FastAPI server and Ollama as containers, so developers only need network access to query.
+
+```bash
+# 1. Place the codebase you want to index under ./codebase
+mkdir -p codebase
+cp -r /path/to/your/project/* codebase/
+
+# 2. Build and start both services
+docker compose up -d
+
+# 3. Pull the model inside the Ollama container
+docker exec specmind-ollama ollama pull tinyllama
+
+# 4. Trigger indexing
+docker exec specmind-api python indexer.py /app/codebase
+```
+
+The API is now reachable at `http://localhost:8000` (or your server's address) for every developer on the team. `specmind.db` and `specmind.index` are mounted as volumes so they persist across container restarts.
 
 ---
 
@@ -286,6 +313,24 @@ Example Response
 
 ---
 
+## Command-Line Interface
+
+For Centralized Mode, developers can query a shared SpecMind server without touching the raw API:
+
+```bash
+# Point at a shared server (defaults to http://localhost:8000)
+export SPECMIND_URL=http://your-server:8000
+
+python cli.py index /app/codebase
+python cli.py status
+python cli.py query "How does authentication work?"
+python cli.py stats
+python cli.py search login
+python cli.py health
+```
+
+---
+
 ## Example Questions
 
 - How does authentication work?
@@ -306,10 +351,11 @@ Example Response
 - Repository change detection
 - Hybrid keyword + semantic search
 - Web-based user interface
-- Docker deployment
 - Role-based access control
 - Support for larger local LLMs
 - Code dependency visualization
+
+> **Docker deployment and a CLI client are now implemented** — see "Centralized Mode" above and `cli.py`.
 
 ---
 

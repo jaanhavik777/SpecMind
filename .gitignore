@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Local generated index/db artifacts (regenerate via `python indexer.py <path>`)
+specmind.db
+specmind.index
+
+.env
