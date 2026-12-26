@@ -1,13 +1,3 @@
----
-title: SpecMind
-emoji: 🔎
-colorFrom: blue
-colorTo: indigo
-sdk: gradio
-app_file: app.py
-pinned: false
----
-
 # SpecMind
 
 SpecMind is a self-hosted workspace for exploring mixed-language codebases. Ask a question in natural language, find relevant code, or look up a name or text. Answers include numbered source references with file paths, line ranges, and expandable excerpts.
