@@ -1,0 +1,8 @@
+.env
+.env.*
+specmind.db*
+specmind.index
+codebase/
+.venv/
+venv/
+__pycache__/

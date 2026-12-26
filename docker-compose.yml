@@ -1,11 +1,7 @@
-version: "3.9"
-
 services:
   ollama:
     image: ollama/ollama:latest
     container_name: specmind-ollama
-    ports:
-      - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
     restart: unless-stopped
@@ -13,27 +9,40 @@ services:
   specmind:
     build: .
     container_name: specmind-api
+    security_opt:
+      - no-new-privileges:true
     ports:
-      - "8000:8000"
+      - "${SPECMIND_BIND:-127.0.0.1}:8000:8000"
     environment:
       - OLLAMA_URL=http://ollama:11434/api/generate
-      - OLLAMA_MODEL=tinyllama
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5-coder:3b}
+      - SPECMIND_DB=/data/specmind.db
+      - SPECMIND_INDEX_ROOT=/app/codebase
+      - SPECMIND_ADMIN_TOKEN=${SPECMIND_ADMIN_TOKEN:-}
+      - SPECMIND_VIEWER_TOKEN=${SPECMIND_VIEWER_TOKEN:-}
+      - SPECMIND_REQUIRE_HTTPS=${SPECMIND_REQUIRE_HTTPS:-0}
+      - SPECMIND_ALLOW_GITHUB=${SPECMIND_ALLOW_GITHUB:-1}
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      - HF_HOME=/models
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-0}
     volumes:
-      # Persist the SQLite DB and FAISS index across container restarts
-      - ./specmind.db:/app/specmind.db
-      - ./specmind.index:/app/specmind.index
+      - specmind_data:/data
+      - embedding_models:/models
       # Mount the codebase(s) you want to index, read-only
-      - ./codebase:/app/codebase:ro
+      - type: bind
+        source: ${SPECMIND_CODEBASE_DIR:-./codebase}
+        target: /app/codebase
+        read_only: true
     depends_on:
       - ollama
     restart: unless-stopped
 
 volumes:
   ollama_data:
+  specmind_data:
+  embedding_models:
 
 # --- Usage (Centralized Mode, matches Project doc section 2) ---
 # 1. docker compose up -d
-# 2. docker exec specmind-ollama ollama pull tinyllama
-# 3. docker exec specmind-api python indexer.py /app/codebase
-#    (or POST /index with {"path": "/app/codebase"})
-# 4. Query via API (http://localhost:8000/docs) or the bundled CLI (cli.py)
+# 2. docker exec specmind-ollama ollama pull qwen2.5-coder:3b
+# 3. Open http://localhost:8000 and index /app/codebase

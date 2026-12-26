@@ -7,3 +7,8 @@ venv/
 *.egg-info
 .pytest_cache
 codebase/
+.env
+.env.*
+specmind.db*
+specmind.index
+.specmind-test-deps/

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SpecMind · Code workspace</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/workspace.css?v=11">
+  <script src="/assets/workspace.js?v=13" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <a class="brand" href="/"><span class="mark" aria-hidden="true">&gt;_</span> SpecMind</a>
+      <a class="docs" href="/docs">API reference <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="workspace-heading">
+        <div class="hero-copy">
+          <h1 id="workspace-heading">Explore your<br>codebase.</h1>
+          <p>Ask a question or jump straight to the source.</p>
+        </div>
+        <div class="key-art" aria-hidden="true">
+          <span class="key key-braces">{ }</span>
+          <span class="key key-search">⌕</span>
+          <span class="key key-slash">/</span>
+          <span class="key key-return">↵</span>
+          <span class="key key-terminal">&gt;_</span>
+        </div>
+      </section>
+      <section id="access-panel" class="workspace" aria-labelledby="access-heading">
+        <h2 id="access-heading">Unlock SpecMind</h2>
+        <form id="access-form">
+          <label for="access-token">Access token</label>
+          <input id="access-token" type="password" maxlength="256" autocomplete="off" required>
+          <button type="submit">Unlock workspace</button>
+        </form>
+        <p id="access-status" class="status build-status" role="status" hidden></p>
+      </section>
+      <div id="private-workspace" class="tools" hidden>
+        <section class="workspace" aria-labelledby="search-heading">
+          <h2 id="search-heading">Code search</h2>
+          <form id="query-form">
+            <label for="mode">Mode</label>
+            <select id="mode">
+              <option value="query">Ask a question</option>
+              <option value="walkthrough">Explain the logic step by step</option>
+              <option value="compare">Compare commits</option>
+              <option value="retrieve">Find relevant code</option>
+              <option value="symbols">Find text or a name</option>
+            </select>
+            <label id="question-label" for="question">Question</label>
+            <textarea id="question" required maxlength="2000" rows="3" placeholder="How does indexing work?"></textarea>
+            <div id="commit-fields" hidden>
+              <label for="before-commit">Before commit SHA</label>
+              <input id="before-commit" maxlength="40" autocomplete="off" spellcheck="false">
+              <label for="after-commit">After commit SHA</label>
+              <input id="after-commit" maxlength="40" autocomplete="off" spellcheck="false">
+            </div>
+            <div id="follow-up" hidden>
+              <label><input id="use-context" type="checkbox" checked> Use previous questions</label>
+              <button id="new-question" type="button">Start fresh</button>
+              <small id="previous-question" class="source-note"></small>
+            </div>
+            <div class="actions">
+              <label id="source-control" for="top-k">Sources
+                <select id="top-k"><option>3</option><option>6</option><option>12</option></select>
+              </label>
+              <button id="query-button" class="primary" type="submit">Ask SpecMind</button>
+            </div>
+          </form>
+          <p id="query-status" role="status" hidden></p>
+          <section id="overview-panel" class="panel" hidden>
+            <h2>Repository map</h2>
+            <p id="overview-count"></p>
+            <button id="explain-system" type="button">Ask how the system works</button>
+            <h3>Directories</h3>
+            <ul id="overview-directories"></ul>
+            <h3>Files by indexed symbols</h3>
+            <form id="overview-filter">
+              <label for="overview-search">Filter files by path</label>
+              <input id="overview-search" maxlength="200">
+              <button type="submit">Filter files</button>
+            </form>
+            <ul id="overview-files"></ul>
+            <div class="actions">
+              <button id="overview-previous" type="button">Previous page</button>
+              <button id="overview-next" type="button">Next page</button>
+              <span id="overview-page"></span>
+            </div>
+          </section>
+          <section id="answer-panel" class="panel" hidden>
+            <h2 id="answer-heading">Answer</h2>
+            <div id="answer"></div>
+            <p id="answer-scope" class="source-note" hidden>Based on the indexed excerpts. Runtime behavior and unresolved calls may be missing.</p>
+          </section>
+          <section id="coverage-panel" class="panel" hidden>
+            <h2>Evidence coverage</h2>
+            <p id="coverage-summary"></p>
+            <ul id="coverage-gaps"></ul>
+          </section>
+          <section id="trace-panel" class="panel" hidden>
+            <h2>Static call trace</h2>
+            <p>Resolved calls from indexed code. Dynamic calls may be missing.</p>
+            <ol id="trace"></ol>
+          </section>
+          <section id="source-panel" hidden>
+            <h2 id="sources-heading">Sources</h2>
+            <div id="sources"></div>
+          </section>
+        </section>
+        <aside aria-label="Repository index">
+          <h2>Repository index</h2>
+          <button id="lock-workspace" type="button">Lock workspace</button>
+          <button id="open-overview" type="button">Explore repository map</button>
+          <p class="status">Active repository<br><strong id="active-repository">Checking index…</strong></p>
+          <p id="index-commit" class="source-note" hidden></p>
+          <dl class="metrics">
+            <div><dt>Chunks</dt><dd id="total_chunks">–</dd></div>
+            <div><dt>Files</dt><dd id="unique_files">–</dd></div>
+            <div><dt>Symbol chunks</dt><dd id="symbol_chunks">–</dd></div>
+            <div><dt>Text chunks</dt><dd id="text_chunks">–</dd></div>
+          </dl>
+          <form id="index-form">
+            <label for="source-kind">Index from</label>
+            <select id="source-kind">
+              <option id="github-source" value="github">Public GitHub repository</option>
+              <option id="local-source" value="local">Local directory</option>
+            </select>
+            <label id="path-label" for="path">GitHub repository URL</label>
+            <input id="path" maxlength="4096" required placeholder="https://github.com/owner/repo"
+                   autocomplete="off" spellcheck="false" aria-describedby="path-help">
+            <small id="path-help">Use the repository URL without credentials.</small>
+            <button id="index-button" type="submit">Build index</button>
+          </form>
+          <p id="index-status" class="status build-status" role="status" hidden></p>
+        </aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

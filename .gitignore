@@ -6,6 +6,9 @@ venv/
 
 # Local generated index/db artifacts (regenerate via `python indexer.py <path>`)
 specmind.db
+specmind.db-*
 specmind.index
 
 .env
+.env.*
+!.env.example
