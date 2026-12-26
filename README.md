@@ -1,4 +1,4 @@
-# SpecMind - updates in progress
+# SpecMind
 ### Self-Hosted, Privacy-First Code Intelligence using Retrieval-Augmented Generation (RAG)
 
 SpecMind is a privacy-first code intelligence platform that enables developers to query and understand large codebases using natural language. Unlike cloud-based AI coding assistants, SpecMind performs parsing, indexing, retrieval, and inference entirely on local infrastructure, ensuring proprietary code never leaves the system.
