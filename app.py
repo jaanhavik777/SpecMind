@@ -5,6 +5,16 @@ import threading
 
 import gradio as gr
 
+try:
+    import spaces
+except ImportError:
+    class _SpacesFallback:
+        @staticmethod
+        def GPU(func=None, **_kwargs):
+            return func if func is not None else (lambda f: f)
+
+    spaces = _SpacesFallback()
+
 from database import get_stats, init_db, search_chunks_by_name
 from indexer import build_index
 from repository import index_repository
@@ -45,6 +55,7 @@ def _format_chunks(chunks: list[dict]) -> str:
     return "\n\n---\n\n".join(blocks)
 
 
+@spaces.GPU(duration=120)
 def index_github_repo(url: str):
     url = (url or "").strip()
     if not url.startswith("https://github.com/"):
@@ -60,6 +71,7 @@ def index_github_repo(url: str):
         index_lock.release()
 
 
+@spaces.GPU(duration=60)
 def semantic_search(question: str, top_k: int) -> str:
     question = (question or "").strip()
     if not question:
